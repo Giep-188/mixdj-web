@@ -1,26 +1,47 @@
 (() => {
   "use strict";
-  if (document.getElementById("mixdj-online-panel")) return;
+  if (document.getElementById("mixdj-online-section")) return;
   const style = document.createElement("style");
   style.textContent = `
-  #mixdj-online-launch{position:fixed;right:20px;bottom:105px;z-index:9998;border:0;border-radius:24px;padding:12px 17px;background:#b7f36b;color:#151712;font-weight:800;box-shadow:0 8px 30px #0008;cursor:pointer}
-  #mixdj-online-panel{position:fixed;right:20px;bottom:160px;z-index:9999;width:min(390px,calc(100vw - 28px));max-height:75vh;overflow:auto;background:#1a1a21;color:#f7f7f8;border:1px solid #444;border-radius:16px;padding:18px;box-shadow:0 18px 55px #000b;font:14px system-ui,sans-serif}
-  #mixdj-online-panel[hidden]{display:none}#mixdj-online-panel h3{margin:0 0 5px;font-size:19px}#mixdj-online-panel p{color:#aaa;font-size:12px;line-height:1.5}
-  #mixdj-online-panel label{display:block;margin:14px 0 6px;color:#ccc;font-size:12px}#mixdj-online-panel input{width:100%;padding:11px;border-radius:8px;border:1px solid #494953;background:#282831;color:white;box-sizing:border-box}
-  #mixdj-online-panel button{border:0;border-radius:8px;padding:10px 12px;margin:8px 6px 0 0;background:#b7f36b;color:#151712;font-weight:700;cursor:pointer}#mixdj-online-panel button.secondary{background:#30303a;color:white;border:1px solid #555}
-  #mixdj-online-panel .row{display:flex;gap:7px}#mixdj-online-panel .row button{flex:1}#mixdj-online-panel iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:12px;background:#080808}
-  #mixdj-online-status{font-size:11px;color:#b7f36b;min-height:16px;margin-top:10px}@media(max-width:560px){#mixdj-online-launch{right:12px;bottom:90px}#mixdj-online-panel{right:10px;bottom:140px}}
+  #mixdj-online-section{margin:34px 0;padding:24px;border:1px solid #34343d;border-radius:18px;background:#17171e;color:#f7f7f8}
+  #mixdj-online-section h2{margin:4px 0 8px;font-size:26px}#mixdj-online-section p{color:#aaa;line-height:1.55;font-size:13px}
+  #mixdj-online-section .online-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+  #mixdj-online-section .online-card{padding:17px;border-radius:13px;background:#202029;border:1px solid #383842;min-width:0}
+  #mixdj-online-section label{display:block;margin:12px 0 6px;font-size:12px;color:#ccc}
+  #mixdj-online-section input{width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid #4a4a55;background:#292933;color:#fff}
+  #mixdj-online-section button{border:0;border-radius:9px;padding:11px 14px;margin-top:10px;background:#b7f36b;color:#151712;font-weight:800;cursor:pointer}
+  #mixdj-online-section .hint{font-size:11px;color:#9b9ba7}
+  #mixdj-online-section .online-status{font-size:12px;min-height:18px;margin-top:12px;color:#b7f36b}
+  #mixdj-yt-frame iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;background:#080808}
+  @media(max-width:700px){#mixdj-online-section .online-grid{grid-template-columns:1fr}#mixdj-online-section{padding:16px}}
   `;
   document.head.appendChild(style);
-  const launch=document.createElement("button");launch.id="mixdj-online-launch";launch.type="button";launch.textContent="♫ Música en línea";document.body.appendChild(launch);
-  const panel=document.createElement("section");panel.id="mixdj-online-panel";panel.hidden=true;
-  panel.innerHTML=`<button id="mixdj-online-close" class="secondary" type="button">Cerrar</button><h3>Fuentes en línea</h3><p>Fuentes públicas mediante enlaces oficiales. No se extrae ni descarga audio de YouTube.</p><label for="mixdj-yt-search">Buscar música en YouTube</label><input id="mixdj-yt-search" type="search" placeholder="Artista, canción o género"><button id="mixdj-yt-search-btn" type="button">Buscar en YouTube</button><label for="mixdj-yt-url">Reproducir un video permitido de YouTube</label><input id="mixdj-yt-url" type="url" placeholder="Pega el enlace o ID del video"><button id="mixdj-yt-play" type="button">Cargar reproductor oficial</button><div id="mixdj-yt-frame"></div><label for="mixdj-audio-url">Enlace directo a un archivo o flujo de audio</label><input id="mixdj-audio-url" type="url" placeholder="https://dominio.com/cancion.mp3"><div class="row"><button id="mixdj-audio-play" type="button">Reproducir enlace</button><button id="mixdj-audio-stop" class="secondary" type="button">Detener</button></div><div id="mixdj-online-status" role="status" aria-live="polite"></div>`;
-  document.body.appendChild(panel);const $=id=>document.getElementById(id);const status=m=>$('mixdj-online-status').textContent=m;
-  launch.addEventListener('click',()=>panel.hidden=!panel.hidden);$('mixdj-online-close').addEventListener('click',()=>panel.hidden=true);
-  $('mixdj-yt-search-btn').addEventListener('click',()=>{const q=$('mixdj-yt-search').value.trim();if(!q)return status('Escribe una canción o artista.');window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener,noreferrer');status('Se abrió la búsqueda oficial de YouTube.');});
-  function videoId(value){const raw=value.trim();if(/^[\w-]{11}$/.test(raw))return raw;try{const u=new URL(raw);if(u.hostname==='youtu.be')return u.pathname.split('/').filter(Boolean)[0]||'';if(u.hostname.includes('youtube.com')){if(u.pathname==='/watch')return u.searchParams.get('v')||'';const p=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(p[0]))return p[1]||'';}}catch{}return '';}
-  $('mixdj-yt-play').addEventListener('click',()=>{const id=videoId($('mixdj-yt-url').value);if(!/^[\w-]{11}$/.test(id))return status('Enlace o ID de YouTube no válido.');const f=document.createElement('iframe');f.title='Reproductor oficial de YouTube';f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;$('mixdj-yt-frame').replaceChildren(f);status('Reproductor oficial cargado; la disponibilidad depende del video y YouTube.');});
-  function audioElement(){let a=document.querySelector('#audio, audio');if(!a){a=document.createElement('audio');a.id='mixdj-online-audio';a.controls=true;a.style.width='100%';panel.appendChild(a);}return a;}
-  $('mixdj-audio-play').addEventListener('click',async()=>{let u;try{u=new URL($('mixdj-audio-url').value.trim());}catch{return status('Introduce un enlace completo y válido.');}if(!['http:','https:'].includes(u.protocol))return status('Solo se admiten enlaces HTTP o HTTPS.');const a=audioElement();a.src=u.href;try{await a.play();status('Reproduciendo el enlace de audio.');}catch{status('El servidor puede bloquear la reproducción o no ofrecer audio compatible.');}});
-  $('mixdj-audio-stop').addEventListener('click',()=>{audioElement().pause();status('Audio detenido.');});
+  const section=document.createElement("section");
+  section.id="mixdj-online-section";
+  section.className="section";
+  section.innerHTML=`
+    <span class="eyebrow">REPRODUCCIÓN EN LA WEB</span><h2>Música en línea</h2>
+    <p>Agrega una fuente de audio compatible y se incorporará al reproductor principal de MixDj. No se abrirán ventanas externas.</p>
+    <div class="online-grid">
+      <div class="online-card"><h3>Reproducir audio en MixDj</h3>
+        <label for="mixdj-audio-url">Enlace directo de audio (MP3, OGG, WAV o flujo compatible)</label>
+        <input id="mixdj-audio-url" type="url" placeholder="https://servidor.com/audio.mp3">
+        <label for="mixdj-audio-title">Nombre de la canción</label><input id="mixdj-audio-title" type="text" placeholder="Título de la canción">
+        <label for="mixdj-audio-artist">Artista o emisora</label><input id="mixdj-audio-artist" type="text" placeholder="Artista / Radio">
+        <button id="mixdj-audio-add" type="button">▶ Reproducir en MixDj</button><div class="online-status" id="mixdj-audio-status" role="status" aria-live="polite"></div>
+        <p class="hint">Debe ser una URL directa al archivo o flujo de audio. Una página web de una canción o un enlace de YouTube no es una URL directa de audio.</p>
+      </div>
+      <div class="online-card"><h3>YouTube integrado</h3>
+        <label for="mixdj-yt-url">Pega un enlace de video o su identificador</label><input id="mixdj-yt-url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+        <button id="mixdj-yt-play" type="button">Cargar video aquí</button><div id="mixdj-yt-frame"></div>
+        <div class="online-status" id="mixdj-yt-status" role="status" aria-live="polite"></div>
+        <p class="hint">Se utiliza el reproductor oficial incrustado de YouTube. Algunos videos no permiten inserción o pueden mostrar anuncios; sus controles son propios de YouTube.</p>
+      </div>
+    </div>`;
+  const library=document.getElementById("biblioteca");
+  if(library) library.insertAdjacentElement("afterend",section); else document.querySelector("main")?.appendChild(section);
+  const $=id=>document.getElementById(id);
+  function videoId(value){const raw=value.trim();if(/^[\w-]{11}$/.test(raw))return raw;try{const u=new URL(raw);if(u.hostname==="youtu.be")return u.pathname.split("/").filter(Boolean)[0]||"";if(["www.youtube.com","youtube.com","m.youtube.com"].includes(u.hostname)){if(u.pathname==="/watch")return u.searchParams.get("v")||"";const p=u.pathname.split("/").filter(Boolean);if(["embed","shorts","live"].includes(p[0]))return p[1]||"";}}catch{}return "";}
+  $("mixdj-audio-add").addEventListener("click",()=>{let u;try{u=new URL($("mixdj-audio-url").value.trim());}catch{$("mixdj-audio-status").textContent="Introduce una URL completa y válida.";return;}if(!["http:","https:"].includes(u.protocol)){$("mixdj-audio-status").textContent="Solo se aceptan enlaces HTTP o HTTPS.";return;}if(!window.MixDjPlayer?.addExternalTrack){$("mixdj-audio-status").textContent="No se pudo conectar con el reproductor principal.";return;}window.MixDjPlayer.addExternalTrack(u.href,$("mixdj-audio-title").value.trim()||"Audio en línea",$("mixdj-audio-artist").value.trim()||"Fuente en línea");$("mixdj-audio-status").textContent="Fuente agregada a la cola y enviada al reproductor principal. Si no suena, el servidor puede no ofrecer un flujo compatible.";});
+  $("mixdj-yt-play").addEventListener("click",()=>{const id=videoId($("mixdj-yt-url").value);if(!/^[\w-]{11}$/.test(id)){$("mixdj-yt-status").textContent="Enlace o identificador de YouTube no válido.";return;}const f=document.createElement("iframe");f.title="Reproductor oficial de YouTube";f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";f.allowFullscreen=true;$("mixdj-yt-frame").replaceChildren(f);$("mixdj-yt-status").textContent="Video cargado dentro de MixDj. La reproducción depende de los permisos del video y de YouTube.";});
 })();
