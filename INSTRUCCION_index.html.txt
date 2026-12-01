@@ -1,0 +1,9 @@
+NO REEMPLACE index.html COMPLETO.
+
+Abra el index.html existente en GitHub, edítelo y localice al final:
+<script src="app.js"></script><script src="online-music.js"></script>
+
+Déjelo así:
+<script src="app.js"></script><script src="online-music.js"></script><script src="ai-dialog.js"></script>
+
+Guarde los cambios (Commit changes).
