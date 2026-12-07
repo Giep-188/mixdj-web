@@ -14,7 +14,8 @@
   config.innerHTML = '<label for="mixdj-ai-endpoint" style="display:block;font-size:12px;margin-bottom:7px">Conexión segura de IA (URL del servidor)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="mixdj-ai-endpoint" type="url" placeholder="https://tu-worker.workers.dev/api/chat" style="flex:1;min-width:190px;padding:10px;border-radius:8px;border:1px solid #454550;background:#252530;color:white"><button id="mixdj-ai-save" type="button">Guardar</button></div><small id="mixdj-ai-state" style="display:block;color:#aaa;margin-top:7px">La IA generativa requiere configurar un servidor privado. La clave nunca se introduce en esta página.</small>';
   panel.insertBefore(config, panel.querySelector('.dialog-controls'));
   const endpoint = $('mixdj-ai-endpoint'), state = $('mixdj-ai-state');
-  endpoint.value = localStorage.getItem('mixdj.ai.endpoint') || '';
+  const DEFAULT_AI_ENDPOINT = 'https://mixdj-ai-api.galo0983205507.workers.dev/api/chat';
+  endpoint.value = localStorage.getItem('mixdj.ai.endpoint') || DEFAULT_AI_ENDPOINT;
   $('mixdj-ai-save').onclick = () => {
     const v = endpoint.value.trim();
     if (v && !/^https:\/\//i.test(v)) { state.textContent = 'Use una dirección HTTPS segura.'; return; }
@@ -50,7 +51,7 @@
   async function sendToAI(raw) {
     const message = raw.trim(); if (!message) return;
     addLine('Usted', message); input.value = ''; send.disabled = true; send.textContent = '…'; state.textContent = 'MixDj está pensando…';
-    const url = localStorage.getItem('mixdj.ai.endpoint') || endpoint.value.trim();
+    const url = localStorage.getItem('mixdj.ai.endpoint') || endpoint.value.trim() || DEFAULT_AI_ENDPOINT;
     if (!url) { addLine('MixDj', 'Puedo conversar con usted, pero mi conexión de inteligencia artificial aún no está configurada. Primero hay que publicar el servidor seguro.'); state.textContent = 'Falta configurar el servidor seguro de IA.'; send.disabled = false; send.textContent = 'Enviar'; return; }
     history.push({ role: 'user', content: message });
     try {
